@@ -1,17 +1,16 @@
 [versions]
-assertj = "3.27.6"
-checkerframework-checker = "3.53.0"
-checkerframework-plugin = "0.6.61"
-errorprone = "2.46.0"
-errorprone-plugin = "4.4.0"
+assertj = "3.27.7"
+checkerframework-checker = "4.5.0"
+checkerframework-plugin = "1.0.2"
+errorprone = "2.53.0"
+errorprone-plugin = "5.2.0"
 findsecbugs = "1.14.0"
-jqwik = "1.9.3"
-junit-jupiter = "6.0.2"
-openrewrite-plugin = "7.7.0"
-pitest-plugin = "1.19.0-rc.3"
-spotbugs = "4.9.8"
-spotbugs-plugin = "6.4.8"
-version-catalog-update-plugin = "1.0.1"
+jqwik = "1.10.2"
+junit-jupiter = "6.1.3"
+pitest-plugin = "1.19.0"
+spotbugs = "4.10.5"
+spotbugs-plugin = "6.5.15"
+version-catalog-update-plugin = "1.1.2"
 
 [libraries]
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
@@ -20,7 +19,6 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 findsecbugs = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
-
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
 
 [plugins]

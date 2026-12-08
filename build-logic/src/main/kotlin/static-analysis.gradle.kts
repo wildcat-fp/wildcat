@@ -1,4 +1,3 @@
-import org.checkerframework.gradle.plugin.CheckerFrameworkExtension
 import org.gradle.accessors.dm.LibrariesForLibs
 
 plugins {
@@ -11,7 +10,8 @@ plugins {
 
 val libs = the<LibrariesForLibs>()
 
-configure<CheckerFrameworkExtension> {
+checkerFramework {
+    version = libs.checkerframework.checker.get().version
     checkers = listOf(
         "org.checkerframework.checker.nullness.NullnessChecker"
     )
@@ -19,9 +19,9 @@ configure<CheckerFrameworkExtension> {
 
 dependencies {
     compileOnly(libs.spotbugs.annotations)
+    testCompileOnly(libs.spotbugs.annotations)
 
     errorprone(libs.errorprone.core)
-    checkerFramework(libs.checkerframework.checker)
 }
 
 spotbugs {

@@ -10,7 +10,5 @@ dependencies {
 
   implementation("nl.littlerobots.version-catalog-update:nl.littlerobots.version-catalog-update.gradle.plugin:${libs.versions.version.catalog.update.plugin.get()}")
 
-  implementation("org.openrewrite.rewrite:org.openrewrite.rewrite.gradle.plugin:${libs.versions.openrewrite.plugin.get()}")
-
   implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 }
