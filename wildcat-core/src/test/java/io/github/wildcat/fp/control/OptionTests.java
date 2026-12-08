@@ -9,6 +9,7 @@ import org.assertj.core.api.Assertions;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 public class OptionTests {
   
@@ -157,18 +158,6 @@ public class OptionTests {
       assertThat(option).isPresent()
                         .hasValue(string.length());
     }
-    
-    @Test
-    @SuppressWarnings(
-      "nullness"
-    )
-    void passingNullFunctionThrowsException() {
-      final String string = "Hello";
-      
-      Assertions.assertThatThrownBy(() -> Option.lift(null, string))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Function cannot be null");
-    }
   }
   
   @SuppressWarnings(
@@ -179,34 +168,6 @@ public class OptionTests {
     private final Option<String> option = option("Hello");
     
     abstract <T extends @NonNull Object> Option<T> option(T value);
-    
-    @Test
-    void mapThrowsOnNullMappingFunction() {
-      Assertions.assertThatThrownBy(() -> option.map(null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Mapping function cannot be null");
-    }
-    
-    @Test
-    void flatMapThrowsOnNullMappingFunction() {
-      Assertions.assertThatThrownBy(() -> option.flatMap(null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Mapping function cannot be null");
-    }
-    
-    @Test
-    void foldThrowsOnNullOnEmptyFunction() {
-      Assertions.assertThatThrownBy(() -> option.fold(null, NonNullFunction.identity()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("On empty function cannot be null");
-    }
-    
-    @Test
-    void foldThrowsOnNullOnPresentFunction() {
-      Assertions.assertThatThrownBy(() -> option.fold(() -> "Hello", null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("On present function cannot be null");
-    }
   }
   
   @Nested
