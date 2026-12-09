@@ -36,7 +36,7 @@ public interface Functor2Laws<For extends Functor2.k> {
             final Arbitrary<Kind2<For, A, B>> arbitrary) {
         final Functor2<For> functor = instance();
 
-        final CheckResult checkResult = Property.def("functor mapA identity")
+        final CheckResult checkResult = Property.def("functor2 mapA identity")
                 .forAll(arbitrary)
                 .suchThat(u -> {
                     verifyEquals(functor.mapA(u, NonNullFunction.identity()), u);
@@ -57,7 +57,7 @@ public interface Functor2Laws<For extends Functor2.k> {
             final Arbitrary<Kind2<For, A, B>> arbitrary) {
         final Functor2<For> functor = instance();
 
-        final CheckResult checkResult = Property.def("functor mapB identity")
+        final CheckResult checkResult = Property.def("functor2 mapB identity")
                 .forAll(arbitrary)
                 .suchThat(u -> {
                     verifyEquals(functor.mapB(u, NonNullFunction.identity()), u);
@@ -84,7 +84,7 @@ public interface Functor2Laws<For extends Functor2.k> {
             final NonNullFunction<? super U, ? extends V> bc) {
         final Functor2<For> functor = instance();
 
-        final CheckResult checkResult = Property.def("functor mapA composition")
+        final CheckResult checkResult = Property.def("functor2 mapA composition")
                 .forAll(arbitrary)
                 .suchThat(unit -> {
                     final Kind2<For, U, B> mapped = functor.mapA(unit, ab);
@@ -117,7 +117,7 @@ public interface Functor2Laws<For extends Functor2.k> {
             final NonNullFunction<? super U, ? extends V> bc) {
         final Functor2<For> functor = instance();
 
-        final CheckResult checkResult = Property.def("functor mapA composition")
+        final CheckResult checkResult = Property.def("functor2 mapB composition")
                 .forAll(arbitrary)
                 .suchThat(unit -> {
                     final Kind2<For, A, U> mapped = functor.mapB(unit, ab);

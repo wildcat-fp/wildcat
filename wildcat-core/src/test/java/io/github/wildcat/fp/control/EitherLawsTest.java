@@ -6,13 +6,13 @@ import org.assertj.core.api.Assertions;
 import org.jspecify.annotations.NonNull;
 
 import io.github.wildcat.fp.hkt.Kind2;
-import io.github.wildcat.fp.laws.typeclasses.core.Functor2Laws;
-import io.github.wildcat.fp.typeclasses.core.Functor2;
+import io.github.wildcat.fp.laws.typeclasses.core.Apply2Laws;
+import io.github.wildcat.fp.typeclasses.core.Apply2;
 
-public class EitherLawsTest implements Functor2Laws<Either.k> {
+public class EitherLawsTest implements Apply2Laws<Either.k> {
     @Override
-    public Functor2<Either.k> instance() {
-        return Either.functor2();
+    public Apply2<Either.k> instance() {
+        return Either.apply2();
     }
 
     @Override

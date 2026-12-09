@@ -541,6 +541,10 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
   <U extends @NonNull Object> Either<L, U> ap(
       final Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f
   );
+
+  static Apply2<Either.k> apply2() {
+    return either_apply2.instance();
+  }
   
   /**
    * Applies a function wrapped in an {@code Either} to the value inside this
