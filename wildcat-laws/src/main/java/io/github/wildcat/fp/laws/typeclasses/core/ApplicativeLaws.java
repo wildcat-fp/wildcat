@@ -1,87 +1,93 @@
 package io.github.wildcat.fp.laws.typeclasses.core;
 
+import java.util.Objects;
+
+import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.Test;
+
 import io.github.wildcat.fp.fns.nonnull.NonNullFunction;
 import io.github.wildcat.fp.hkt.Kind;
+import io.github.wildcat.fp.laws.LawsTest;
+import io.github.wildcat.fp.laws.vavr.PropertyTestUtils;
 import io.github.wildcat.fp.typeclasses.core.Applicative;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import io.vavr.test.Arbitrary;
+import io.vavr.test.CheckResult;
+import io.vavr.test.Property;
 
-/**
- * Defines laws for the {@link Applicative} typeclass.
- *
- * @param <For>
- *   The witness type of the {@link Applicative} instance.
- * @param <T>
- *   The type of the values inside the {@link Applicative}.
- */
-public interface ApplicativeLaws<For extends Applicative.k, T extends @NonNull Object> extends ApplyLaws<For, T> {
-  
-  /**
-   * Retrieves an instance of the {@link Applicative} typeclass.
-   *
-   * @return An instance of {@link Applicative}.
-   */
-  @Override
-  Applicative<For> instance();
-  
-  /**
-   * Verifies the 'pure identity' law for {@link Applicative}. This law states that
-   * `pure(identity).ap(fa) == fa`, where `fa` is an applicative value.
-   *
-   * @param a
-   *   A value of type {@code T}.
-   */
-  @Property
-  default void applicativePureIdentity(final @ForAll T a) {
-    final Applicative<For> instance = instance();
-    final Kind<For, NonNullFunction<? super T, ? extends T>> pureId = instance.pure(NonNullFunction.identity());
-    
-    final Kind<For, T> fa = unit(a);
-    final Kind<For, T> applied = instance.ap(fa, pureId);
-    verifyEquals(fa, applied);
-  }
-  
-  /**
-   * Verifies the 'homomorphism' law for {@link Applicative}. This law states that
-   * `pure(f).ap(pure(a)) == pure(f(a))`, where `f` is a function and `a` is a value.
-   *
-   * @param a
-   *   A value of type {@code T}.
-   * @param f
-   *   A non-null function from {@code T} to {@code String}.
-   */
-  @Property
-  default void applicativeHomomorphism(final @ForAll T a, final @ForAll NonNullFunction<? super T, ? extends @NonNull String> f) {
-    final Applicative<For> instance = instance();
-    
-    final Kind<For, String> lhs = instance.ap(instance.pure(a), instance.pure(f));
-    final Kind<For, String> rhs = instance.pure(f.apply(a));
-    verifyEquals(lhs, rhs);
-  }
-  
-  /**
-   * Verifies the 'interchange' law for {@link Applicative}. This law states that
-   * `fa.ap(pure(f)) == pure(apply(a)).ap(ff)`, where `fa` is an applicative value,
-   * `f` is a function, `a` is a value, and `ff` is an applicative value containing
-   * a function that applies `a` to a function.
-   *
-   * @param a
-   *   A value of type {@code T}.
-   * @param f
-   *   A non-null function from {@code T} to {@code String}.
-   */
-  @Property
-  default void applicativeInterchange(final @ForAll T a, final @ForAll NonNullFunction<? super T, ? extends @NonNull String> f) {
-    final Applicative<For> instance = instance();
-    
-    final Kind<For, T> fa = instance.pure(a);
-    final Kind<For, String> lhs = instance.ap(fa, instance.pure(f));
-    
-    final Kind<For, NonNullFunction<? super @NonNull NonNullFunction<? super T, ? extends String>, ? extends String>> v =
-        instance.pure(ff -> ff.apply(a));
-    
-    final Kind<For, String> rhs = instance.ap(instance.pure(f), v);
-    verifyEquals(lhs, rhs);
-  }
+@LawsTest 
+public interface ApplicativeLaws<For extends Applicative.k> extends ApplyLaws<For> {
+    @Override
+    Applicative<For> instance();
+
+    @Test
+    default void applicativePureIdentity() {
+        final Arbitrary<Kind<For, Integer>> ints = Arbitrary.integer().map(this::unit);
+        applicativePureIdentity(ints);
+    }
+
+    default <T extends @NonNull Object> void applicativePureIdentity(final Arbitrary<Kind<For, T>> arbitrary) {
+        final Applicative<For> instance = instance();
+        final Kind<For, NonNullFunction<? super T, ? extends T>> pureId = instance.pure(NonNullFunction.identity());
+
+        final CheckResult checkResult = Property.def("applicative pure identity")
+                .forAll(arbitrary)
+                .suchThat(unit -> {
+                    final Kind<For, T> applied = instance.ap(unit, pureId);
+                    verifyEquals(unit, applied);
+                    return true;
+                })
+                .check();
+        PropertyTestUtils.assertSatisfied(checkResult);
+    }
+
+    @Test
+    default void applicativeHomomorphism() {
+        final Arbitrary<Integer> ints = Arbitrary.integer();
+        applicativeHomomorphism(ints, Objects::toString);
+    }
+
+    default <T extends @NonNull Object, U extends @NonNull Object> void applicativeHomomorphism(
+            final Arbitrary<T> arbitrary,
+            final NonNullFunction<? super T, ? extends @NonNull U> f) {
+        final Applicative<For> instance = instance();
+
+        final CheckResult checkResult = Property.def("applicative homomorphism")
+                .forAll(arbitrary)
+                .suchThat(unit -> {
+                    final Kind<For, U> lhs = instance.ap(instance.pure(unit), instance.pure(f));
+                    final Kind<For, U> rhs = instance.pure(f.apply(unit));
+                    verifyEquals(lhs, rhs);
+                    return true;
+                })
+                .check();
+        PropertyTestUtils.assertSatisfied(checkResult);
+    }
+
+    @Test 
+    default void applicativeInterchange() {
+        final Arbitrary<Integer> ints = Arbitrary.integer();
+        applicativeInterchange(ints, Objects::toString);
+    }
+
+    default <T extends @NonNull Object, U extends @NonNull Object> void applicativeInterchange(
+            final Arbitrary<T> arbitrary,
+            final NonNullFunction<? super T, ? extends U> f) {
+        final Applicative<For> instance = instance();
+
+        final CheckResult checkResult = Property.def("applicative interchange")
+                .forAll(arbitrary)
+                .suchThat(unit -> {
+                    final Kind<For, T> fa = instance.pure(unit);
+                    final Kind<For, U> lhs = instance.ap(fa, instance.pure(f));
+
+                    final Kind<For, NonNullFunction<? super @NonNull NonNullFunction<? super T, ? extends U>, ? extends U>> v = instance
+                            .pure(ff -> ff.apply(unit));
+
+                    final Kind<For, U> rhs = instance.ap(instance.pure(f), v);
+                    verifyEquals(lhs, rhs);
+                    return true;
+                })
+                .check();
+        PropertyTestUtils.assertSatisfied(checkResult);
+    }
 }

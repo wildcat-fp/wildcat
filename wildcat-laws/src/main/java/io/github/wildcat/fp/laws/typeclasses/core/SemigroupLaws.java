@@ -1,46 +1,46 @@
 package io.github.wildcat.fp.laws.typeclasses.core;
 
-import io.github.wildcat.fp.laws.LawsTest;
-import io.github.wildcat.fp.typeclasses.core.Semigroup;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
 import org.assertj.core.api.Assertions;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.Test;
 
-/**
- * Defines laws that should hold for any {@link Semigroup}.
- *
- * @param <T>
- *   The type of values the semigroup operates on.
- */
+import io.github.wildcat.fp.laws.LawsTest;
+import io.github.wildcat.fp.laws.vavr.PropertyTestUtils;
+import io.github.wildcat.fp.typeclasses.core.Semigroup;
+import io.vavr.test.Arbitrary;
+import io.vavr.test.CheckResult;
+import io.vavr.test.Property;
+
 @LawsTest
 public interface SemigroupLaws<T extends @NonNull Object> {
-  /**
-   * Provides an instance of the {@link Semigroup} to be tested.
-   *
-   * @return A semigroup instance.
-   */
-  Semigroup<T> instance();
-  
-  /**
-   * Checks the associativity law for semigroups.
-   * The law states that combining \(a\) with \((b\) combined with \(c)\) should be the same as combining \((a\) combined with \(b)\) with \(c\),
-   * i.e., \((a * b) * c = a * (b * c)\).
-   *
-   * @param a
-   *   A value of type {@code T}.
-   * @param b
-   *   Another value of type {@code T}.
-   * @param c
-   *   Yet another value of type {@code T}.
-   */
-  @Property
-  default void associativity(final @ForAll T a, final @ForAll T b, final @ForAll T c) {
-    final Semigroup<T> semigroup = instance();
-    
-    Assertions.assertThat(semigroup.combine(semigroup.combine(a, b), c))
-              .isEqualTo(
-                  semigroup.combine(a, semigroup.combine(b, c))
-              );
-  }
+
+    Semigroup<T> instance();
+
+    Arbitrary<T> newArbitrary();
+
+    @Test
+    default void associativity() {
+        final Arbitrary<T> a = newArbitrary();
+        final Arbitrary<T> b = newArbitrary();
+        final Arbitrary<T> c = newArbitrary();
+
+        associativity(a, b, c);
+    }
+
+    default void associativity(final Arbitrary<T> arbitraryA, final Arbitrary<T> arbitraryB,
+            final Arbitrary<T> arbitraryC) {
+        final Semigroup<T> semigroup = instance();
+
+        final CheckResult checkResult = Property.def("semigroup associativity")
+                .forAll(arbitraryA, arbitraryB, arbitraryC)
+                .suchThat((a, b, c) -> {
+                    Assertions.assertThat(semigroup.combine(semigroup.combine(a, b), c))
+                            .isEqualTo(
+                                    semigroup.combine(a, semigroup.combine(b, c)));
+                    return true;
+                })
+                .check();
+
+        PropertyTestUtils.assertSatisfied(checkResult);
+    }
 }

@@ -5,7 +5,6 @@ checkerframework-plugin = "1.0.2"
 errorprone = "2.53.0"
 errorprone-plugin = "5.2.0"
 findsecbugs = "1.14.0"
-jqwik = "1.10.2"
 vavr-test = "1.0.0"
 junit-jupiter = "6.1.3"
 pitest-plugin = "1.19.0"
@@ -18,7 +17,6 @@ assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 checkerframework-checker = { module = "org.checkerframework:checker", version.ref = "checkerframework-checker" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 findsecbugs = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
-jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 vavr-test = { module = "io.vavr:vavr-test", version.ref = "vavr-test" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }

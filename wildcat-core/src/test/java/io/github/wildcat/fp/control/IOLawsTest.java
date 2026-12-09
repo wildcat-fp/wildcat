@@ -9,7 +9,7 @@ import io.github.wildcat.fp.hkt.Kind;
 import io.github.wildcat.fp.laws.typeclasses.core.MonadLaws;
 import io.github.wildcat.fp.typeclasses.core.Monad;
 
-public class IOLawsTest<T extends @NonNull Object> implements MonadLaws<IO.k, T> {
+public class IOLawsTest<T extends @NonNull Object> implements MonadLaws<IO.k> {
 
     @Override
     public <A extends @NonNull Object> void verifyEquals(Kind<IO.k, A> a, Kind<IO.k, A> b) {

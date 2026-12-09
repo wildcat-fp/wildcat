@@ -1,14 +1,16 @@
 package io.github.wildcat.fp.instances.core.functor;
 
+import java.util.Optional;
+
+import org.assertj.core.api.Assertions;
+import org.checkerframework.checker.nullness.qual.NonNull;
+
 import io.github.wildcat.fp.hkt.Kind;
 import io.github.wildcat.fp.hkt.kinds.OptionalK;
 import io.github.wildcat.fp.laws.typeclasses.core.FunctorLaws;
 import io.github.wildcat.fp.typeclasses.core.Functor;
-import java.util.Optional;
-import org.assertj.core.api.Assertions;
-import org.checkerframework.checker.nullness.qual.NonNull;
 
-public class OptionalFunctorLawsTest implements FunctorLaws<OptionalK.k, @NonNull String> {
+public class OptionalFunctorLawsTest implements FunctorLaws<OptionalK.k> {
   
   @Override
   public Functor<OptionalK.k> instance() {

@@ -1,34 +1,39 @@
 package io.github.wildcat.fp.laws.typeclasses.core;
 
-import io.github.wildcat.fp.typeclasses.core.Monoid;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
 import org.assertj.core.api.Assertions;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.Test;
 
-/**
- * Defines laws that should hold for any {@link Monoid}.
- *
- * @param <T>
- *   the type of the monoid
- */
+import io.github.wildcat.fp.laws.vavr.PropertyTestUtils;
+import io.github.wildcat.fp.typeclasses.core.Monoid;
+import io.vavr.test.Arbitrary;
+import io.vavr.test.CheckResult;
+import io.vavr.test.Property;
+
 public interface MonoidLaws<T extends @NonNull Object> extends SemigroupLaws<T> {
-  @Override
-  Monoid<T> instance();
-  
-  /**
-   * Checks that the identity element of the monoid acts as a unit under combination.
-   * Specifically, it verifies that combining any value {@code a} with the identity element
-   * (on either side) results in the original value {@code a}.
-   *
-   * @param a
-   *   a value of type {@code T} to test
-   */
-  @Property
-  default void identity(final @ForAll T a) {
-    final Monoid<T> monoid = instance();
-    
-    Assertions.assertThat(monoid.combine(monoid.identity(), a)).isEqualTo(a);
-    Assertions.assertThat(monoid.combine(a, monoid.identity())).isEqualTo(a);
-  }
+    @Override
+    Monoid<T> instance();
+
+    @Test
+    default void identity() {
+        final Arbitrary<T> arbitrary = newArbitrary();
+        identity(arbitrary);
+    }
+
+    default void identity(final Arbitrary<T> arbitrary) {
+        final Monoid<T> monoid = instance();
+
+        final CheckResult checkResult = Property.def("monoid identity")
+                .forAll(arbitrary)
+                .suchThat(a -> {
+
+                    Assertions.assertThat(monoid.combine(monoid.identity(), a)).isEqualTo(a);
+                    Assertions.assertThat(monoid.combine(a, monoid.identity())).isEqualTo(a);
+
+                    return true;
+                })
+                .check();
+
+        PropertyTestUtils.assertSatisfied(checkResult);
+    }
 }

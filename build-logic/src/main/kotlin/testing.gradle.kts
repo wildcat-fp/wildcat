@@ -14,7 +14,6 @@ testing {
 
             dependencies {
                 implementation(libs.assertj)
-                implementation(libs.jqwik)
                 implementation(libs.vavr.test)
             }
         }
