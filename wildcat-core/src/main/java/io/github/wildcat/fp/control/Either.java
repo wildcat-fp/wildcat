@@ -935,7 +935,7 @@ class either_apply2 extends either_functor2 implements Apply2<Either.k> {
   }
   
   @Override
-  public <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<A, D> abB(
+  public <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<A, D> apB(
       Kind2<Either.k, A, B> fa,
       Kind2<Either.k, A, NonNullFunction<? super B, ? extends D>> f
   ) {

@@ -50,7 +50,7 @@ public interface Apply2<For extends Apply2.k> extends Functor2<For> {
    * 
    * @return a higher-kinded type containing the result of applying the function, with type {@code A} for the first type parameter and {@code D} for the second type parameter
    */
-  <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Kind2<For, A, D> abB(
+  <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Kind2<For, A, D> apB(
       Kind2<For, A, B> fa,
       Kind2<For, A, NonNullFunction<? super B, ? extends D>> f
   );
