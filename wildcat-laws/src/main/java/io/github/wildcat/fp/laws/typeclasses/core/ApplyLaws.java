@@ -74,6 +74,5 @@ public interface ApplyLaws<For extends Apply.k, T extends @NonNull Object> exten
     
     // Assertion
     verifyEquals(lhs, rhs); // ap(ap(fa, fab), fbc) == ap(fa, map(fab, composed(bc)))
-    
   }
 }

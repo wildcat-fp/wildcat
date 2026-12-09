@@ -4,6 +4,7 @@ import io.github.wildcat.fp.fns.nonnull.NonNullFunction;
 import io.github.wildcat.fp.hkt.Kind;
 import io.github.wildcat.fp.laws.LawsTest;
 import io.github.wildcat.fp.typeclasses.core.Functor;
+import io.vavr.test.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import org.checkerframework.checker.nullness.qual.NonNull;

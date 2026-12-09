@@ -24,9 +24,6 @@ import org.junit.jupiter.api.Tag;
 @Tag(
   "laws"
 )
-@net.jqwik.api.Tag(
-  "laws"
-)
 public @interface LawsTest {
   /*
    * This annotation does not contain any methods or fields. It is used solely as a marker

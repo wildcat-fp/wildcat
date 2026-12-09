@@ -2,14 +2,12 @@ package io.github.wildcat.fp.control;
 
 import static io.github.wildcat.fp.asserts.control.ControlAssertions.assertThat;
 
-import io.github.wildcat.fp.fns.nonnull.NonNullFunction;
 import io.github.wildcat.fp.fns.nonnull.NonNullSupplier;
 import java.util.Optional;
 import org.assertj.core.api.Assertions;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 public class OptionTests {
   
