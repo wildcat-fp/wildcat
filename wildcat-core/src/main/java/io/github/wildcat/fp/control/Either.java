@@ -243,6 +243,10 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
   <U extends @NonNull Object> Either<L, U> mapB(
       NonNullFunction<? super R, ? extends U> mapping);
 
+  static FlatMap2<Either.k> flatMap2() {
+    return either_flatmap2.instance();
+  }
+
   /**
    * Applies a function that returns an {@code Either} to the value inside this
    * {@code Either} if it

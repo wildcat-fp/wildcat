@@ -89,7 +89,7 @@ public interface FlatMapLaws<For extends FlatMap.k> extends ApplyLaws<For> {
             final NonNullFunction<? super U, ? extends Kind<For, V>> g) {
         final FlatMap<For> instance = instance();
 
-        final CheckResult checkResult = Property.def("flatMap right identity")
+        final CheckResult checkResult = Property.def("flatMap associativity")
                 .forAll(arbitrary)
                 .suchThat(a -> {
                     final Kind<For, T> pureA = unit(a);

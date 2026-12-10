@@ -7,12 +7,16 @@ import org.jspecify.annotations.NonNull;
 
 import io.github.wildcat.fp.hkt.Kind2;
 import io.github.wildcat.fp.laws.typeclasses.core.Applicative2Laws;
+import io.github.wildcat.fp.laws.typeclasses.core.Apply2Laws;
+import io.github.wildcat.fp.laws.typeclasses.core.FlatMap2Laws;
 import io.github.wildcat.fp.typeclasses.core.Applicative2;
+import io.github.wildcat.fp.typeclasses.core.Apply2;
+import io.github.wildcat.fp.typeclasses.core.FlatMap2;
 
-public class EitherLawsTest implements Applicative2Laws<Either.k> {
+public class EitherLawsTest implements Apply2Laws<Either.k> {
     @Override
-    public Applicative2<Either.k> instance() {
-        return Either.applicative2();
+    public Apply2<Either.k> instance() {
+        return Either.apply2();
     }
 
     @Override
@@ -40,5 +44,19 @@ public class EitherLawsTest implements Applicative2Laws<Either.k> {
                     eitherB.whenLeft(ignored -> Assertions.fail("Expected Either.Right"))
                             .whenRight(rb -> Assertions.assertThat(ra).isEqualTo(rb));
                 });
+    }
+
+    static class Applicative2LawsTest extends EitherLawsTest implements Applicative2Laws<Either.k> {
+        @Override
+        public Applicative2<Either.k> instance() {
+            return Either.applicative2();
+        }
+    }
+
+    static class FlatMap2LawsTest extends EitherLawsTest implements FlatMap2Laws<Either.k> {
+        @Override
+        public FlatMap2<Either.k> instance() {
+            return Either.flatMap2();
+        }
     }
 }
