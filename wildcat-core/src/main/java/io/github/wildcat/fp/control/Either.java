@@ -2,17 +2,19 @@ package io.github.wildcat.fp.control;
 
 import static io.github.wildcat.fp.utils.Types.genericCast;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
+
 import io.github.wildcat.fp.fns.nonnull.NonNullConsumer;
 import io.github.wildcat.fp.fns.nonnull.NonNullFunction;
 import io.github.wildcat.fp.hkt.Kind;
 import io.github.wildcat.fp.hkt.Kind2;
+import io.github.wildcat.fp.typeclasses.core.Applicative2;
 import io.github.wildcat.fp.typeclasses.core.Apply2;
 import io.github.wildcat.fp.typeclasses.core.FlatMap2;
 import io.github.wildcat.fp.typeclasses.core.Functor;
 import io.github.wildcat.fp.typeclasses.core.Functor2;
 import io.github.wildcat.fp.typeclasses.core.Monad;
 import io.github.wildcat.fp.typeclasses.oop.core.Mappable;
-import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Represents a value that can be one of two types: {@code Left} or
@@ -36,19 +38,19 @@ import org.checkerframework.checker.nullness.qual.NonNull;
  * for handling operations that may fail.
  *
  * @param <L>
- *   The type of the value when {@code Either} is in the {@code Left}
- *   state, typically
- *   representing an error or failure.
+ *            The type of the value when {@code Either} is in the {@code Left}
+ *            state, typically
+ *            representing an error or failure.
  * @param <R>
- *   The type of the value when {@code Either} is in the {@code Right}
- *   state, typically
- *   representing a successful result.
+ *            The type of the value when {@code Either} is in the {@code Right}
+ *            state, typically
+ *            representing a successful result.
  */
 public sealed interface Either<L extends @NonNull Object, R extends @NonNull Object>
-                              extends
-                              Kind2<Either.k, L, R>,
-                              Mappable<R> permits Either.Left, Either.Right {
-  
+    extends
+    Kind2<Either.k, L, R>,
+    Mappable<R> permits Either.Left, Either.Right {
+
   /**
    * Creates an {@code Either} instance in the {@code Left} state with the given
    * value.
@@ -61,25 +63,25 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * an error and you need to represent that error with a specific value.
    *
    * @param <L>
-   *   The type of the value when {@code Either} is in the {@code Left}
-   *   state.
+   *              The type of the value when {@code Either} is in the {@code Left}
+   *              state.
    * @param <R>
-   *   The type of the value when {@code Either} is in the
-   *   {@code Right} state. This type
-   *   parameter is used for type consistency and can be any non-null
-   *   object type.
+   *              The type of the value when {@code Either} is in the
+   *              {@code Right} state. This type
+   *              parameter is used for type consistency and can be any non-null
+   *              object type.
    * @param value
-   *   The non-null value to be associated with the {@code Left} state
-   *   of the {@code
+   *              The non-null value to be associated with the {@code Left} state
+   *              of the {@code
    *     Either}.
    * 
    * @return A new {@code Either} instance in the {@code Left} state containing
-   *   the specified value.
+   *         the specified value.
    */
   static <L extends @NonNull Object, R extends @NonNull Object> Either<L, R> left(final L value) {
     return new Left<>(value);
   }
-  
+
   /**
    * Creates an {@code Either} instance in the {@code Right} state with the given
    * value.
@@ -92,26 +94,26 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * successfully and you need to represent the result with a specific value.
    *
    * @param <L>
-   *   The type of the value when {@code Either} is in the {@code Left}
-   *   state. This type
-   *   parameter is used for type consistency and can be any non-null
-   *   object type.
+   *              The type of the value when {@code Either} is in the {@code Left}
+   *              state. This type
+   *              parameter is used for type consistency and can be any non-null
+   *              object type.
    * @param <R>
-   *   The type of the value when {@code Either} is in the
-   *   {@code Right} state.
+   *              The type of the value when {@code Either} is in the
+   *              {@code Right} state.
    * @param value
-   *   The non-null value to be associated with the {@code Right} state
-   *   of the {@code
+   *              The non-null value to be associated with the {@code Right} state
+   *              of the {@code
    *     Either}.
    * 
    * @return A new {@code Either} instance in the {@code Right} state containing
-   *   the specified
-   *   value.
+   *         the specified
+   *         value.
    */
   static <L extends @NonNull Object, R extends @NonNull Object> Either<L, R> right(final R value) {
     return new Right<>(value);
   }
-  
+
   /**
    * Provides a {@link Functor2} instance for {@code Either}, allowing the
    * application of functions
@@ -133,15 +135,15 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * {@code Either} instances.
    *
    * @return A {@code Functor2} instance for {@code Either}, which can be used to
-   *   perform mapping
-   *   operations on {@code Either} values.
+   *         perform mapping
+   *         operations on {@code Either} values.
    * 
    * @see Functor2
    */
   static Functor2<Either.k> functor2() {
     return either_functor2.instance();
   }
-  
+
   /**
    * Applies a function to the value inside the {@code Either} if it is in the
    * {@code Right} state,
@@ -158,25 +160,24 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * returned unchanged.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed successful result.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed successful result.
    * @param mapping
-   *   A function that transforms the value of type {@code R} in the
-   *   {@code Right} state
-   *   to a value of type {@code U}.
+   *                A function that transforms the value of type {@code R} in the
+   *                {@code Right} state
+   *                to a value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Right}, it will be a
-   *   {@code Right} containing the result of applying the function; if it
-   *   is a {@code Left}, it
-   *   will be the original {@code Left}.
+   *         {@code Right}, it will be a
+   *         {@code Right} containing the result of applying the function; if it
+   *         is a {@code Left}, it
+   *         will be the original {@code Left}.
    */
   @Override
   <U extends @NonNull Object> Either<L, U> map(
-      NonNullFunction<? super R, ? extends U> mapping
-  );
-  
+      NonNullFunction<? super R, ? extends U> mapping);
+
   /**
    * Applies a function to the value inside the {@code Either} if it is in the
    * {@code Left} state,
@@ -193,24 +194,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * returned unchanged.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed error or failure result.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed error or failure result.
    * @param mapping
-   *   A function that transforms the value of type {@code L} in the
-   *   {@code Left} state
-   *   to a value of type {@code U}.
+   *                A function that transforms the value of type {@code L} in the
+   *                {@code Left} state
+   *                to a value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Left}, it will be a
-   *   {@code Left} containing the result of applying the function; if it is
-   *   a {@code Right}, it
-   *   will be the original {@code Right}.
+   *         {@code Left}, it will be a
+   *         {@code Left} containing the result of applying the function; if it is
+   *         a {@code Right}, it
+   *         will be the original {@code Right}.
    */
   <U extends @NonNull Object> Either<U, R> mapA(
-      NonNullFunction<? super L, ? extends U> mapping
-  );
-  
+      NonNullFunction<? super L, ? extends U> mapping);
+
   /**
    * Applies a function to the value inside the {@code Either} if it is in the
    * {@code Right} state,
@@ -226,24 +226,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * unchanged.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed successful result.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed successful result.
    * @param mapping
-   *   A function that transforms the value of type {@code R} in the
-   *   {@code Right} state
-   *   to a value of type {@code U}.
+   *                A function that transforms the value of type {@code R} in the
+   *                {@code Right} state
+   *                to a value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Right}, it will be a
-   *   {@code Right} containing the result of applying the function; if it
-   *   is a {@code Left}, it
-   *   will be the original {@code Left}.
+   *         {@code Right}, it will be a
+   *         {@code Right} containing the result of applying the function; if it
+   *         is a {@code Left}, it
+   *         will be the original {@code Left}.
    */
   <U extends @NonNull Object> Either<L, U> mapB(
-      NonNullFunction<? super R, ? extends U> mapping
-  );
-  
+      NonNullFunction<? super R, ? extends U> mapping);
+
   /**
    * Applies a function that returns an {@code Either} to the value inside this
    * {@code Either} if it
@@ -264,24 +263,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * applied, and the original {@code Left} is returned.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed successful result within an {@code Either}.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed successful result within an {@code Either}.
    * @param mapping
-   *   A function that transforms the value of type {@code R} in the
-   *   {@code Right} state
-   *   to an {@code Either<L, U>}.
+   *                A function that transforms the value of type {@code R} in the
+   *                {@code Right} state
+   *                to an {@code Either<L, U>}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Right}, it will be the
-   *   result of applying the function; if it is a {@code Left}, it will be
-   *   the original {@code
+   *         {@code Right}, it will be the
+   *         result of applying the function; if it is a {@code Left}, it will be
+   *         the original {@code
    *     Left}.
    */
   <U extends @NonNull Object> Either<L, U> flatMap(
-      NonNullFunction<? super R, ? extends Either<L, U>> mapping
-  );
-  
+      NonNullFunction<? super R, ? extends Either<L, U>> mapping);
+
   /**
    * Applies a function that returns an {@code Either} to the value inside this
    * {@code Either} if it is in the {@code Left} state, flattening the result
@@ -296,24 +294,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * the original {@code Right} is returned.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed error or failure result within an {@code Either}.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed error or failure result within an {@code Either}.
    * @param mapping
-   *   A function that transforms the value of type {@code L} in the
-   *   {@code Left} state
-   *   to an {@code Either<U, R>}.
+   *                A function that transforms the value of type {@code L} in the
+   *                {@code Left} state
+   *                to an {@code Either<U, R>}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Left}, it will be the
-   *   result of applying the function; if it is a {@code Right}, it will be
-   *   the original {@code
+   *         {@code Left}, it will be the
+   *         result of applying the function; if it is a {@code Right}, it will be
+   *         the original {@code
    *     Right}.
    */
   <U extends @NonNull Object> Either<U, R> flatMapA(
-      NonNullFunction<? super L, ? extends Either<U, R>> mapping
-  );
-  
+      NonNullFunction<? super L, ? extends Either<U, R>> mapping);
+
   /**
    * Applies a function that returns an {@code Either} to the value inside this
    * {@code Either} if it is in the {@code Right} state, flattening the result
@@ -327,24 +324,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * unchanged.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed successful result within an {@code Either}.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed successful result within an {@code Either}.
    * @param mapping
-   *   A function that transforms the value of type {@code R} in the
-   *   {@code Right} state
-   *   to an {@code Either<L, U>}.
+   *                A function that transforms the value of type {@code R} in the
+   *                {@code Right} state
+   *                to an {@code Either<L, U>}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Right}, it will be the
-   *   result of applying the function; if it is a {@code Left}, it will be
-   *   the original {@code
+   *         {@code Right}, it will be the
+   *         result of applying the function; if it is a {@code Left}, it will be
+   *         the original {@code
    *     Left}.
    */
   <U extends @NonNull Object> Either<L, U> flatMapB(
-      NonNullFunction<? super R, ? extends Either<L, U>> mapping
-  );
-  
+      NonNullFunction<? super R, ? extends Either<L, U>> mapping);
+
   /**
    * Applies a function that returns an {@code Either} to the value inside this
    * {@code Either} if it
@@ -361,24 +357,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * leaving the {@code Right} value unchanged.
    *
    * @param <U>
-   *   The type of the value after applying the function,
-   *   representing a potentially
-   *   transformed error or failure result within an {@code Either}.
+   *                The type of the value after applying the function,
+   *                representing a potentially
+   *                transformed error or failure result within an {@code Either}.
    * @param mapping
-   *   A function that transforms the value of type {@code L} in the
-   *   {@code Left} state
-   *   to an {@code Either<U, R>}.
+   *                A function that transforms the value of type {@code L} in the
+   *                {@code Left} state
+   *                to an {@code Either<U, R>}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} is a
-   *   {@code Left}, it will be the
-   *   result of applying the function; if it is a {@code Right}, it will be
-   *   the original {@code
+   *         {@code Left}, it will be the
+   *         result of applying the function; if it is a {@code Right}, it will be
+   *         the original {@code
    *     Right}.
    */
   <U extends @NonNull Object> Either<U, R> flatMapLeft(
-      NonNullFunction<? super L, ? extends Either<U, R>> mapping
-  );
-  
+      NonNullFunction<? super L, ? extends Either<U, R>> mapping);
+
   /**
    * Applies separate functions to the values inside this {@code Either},
    * depending on whether it is
@@ -399,33 +394,32 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * the new {@code Right} value.
    *
    * @param <OL>
-   *   The type of the new value if this {@code Either} is a
-   *   {@code Left}, representing a
-   *   potentially transformed error or failure result.
+   *                     The type of the new value if this {@code Either} is a
+   *                     {@code Left}, representing a
+   *                     potentially transformed error or failure result.
    * @param <OR>
-   *   The type of the new value if this {@code Either} is a
-   *   {@code Right}, representing a
-   *   potentially transformed successful result.
+   *                     The type of the new value if this {@code Either} is a
+   *                     {@code Right}, representing a
+   *                     potentially transformed successful result.
    * @param leftMapping
-   *   A function that transforms the value of type {@code L} in
-   *   the {@code Left}
-   *   state to a value of type {@code OL}.
+   *                     A function that transforms the value of type {@code L} in
+   *                     the {@code Left}
+   *                     state to a value of type {@code OL}.
    * @param rightMapping
-   *   A function that transforms the value of type {@code R} in
-   *   the {@code Right}
-   *   state to a value of type {@code OR}. Note the typo in the
-   *   parameter name; it should ideally be
-   *   {@code rightMapping}.
+   *                     A function that transforms the value of type {@code R} in
+   *                     the {@code Right}
+   *                     state to a value of type {@code OR}. Note the typo in the
+   *                     parameter name; it should ideally be
+   *                     {@code rightMapping}.
    * 
    * @return A new {@code Either} instance with potentially transformed
-   *   {@code Left} and {@code
+   *         {@code Left} and {@code
    *     Right} values based on the provided functions.
    */
   <OL extends @NonNull Object, OR extends @NonNull Object> Either<OL, OR> bimap(
       NonNullFunction<? super L, ? extends OL> leftMapping,
-      NonNullFunction<? super R, ? extends OR> rightMapping
-  );
-  
+      NonNullFunction<? super R, ? extends OR> rightMapping);
+
   /**
    * Applies one of two functions to the value inside this {@code Either},
    * depending on whether it is
@@ -442,26 +436,25 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * function is applied to its value.
    *
    * @param <C>
-   *   The type of the result after applying either the
-   *   {@code leftMapping} or the {@code
+   *                     The type of the result after applying either the
+   *                     {@code leftMapping} or the {@code
    *     rightMapping} function.
    * @param leftMapping
-   *   A function that transforms the value of type {@code L} in
-   *   the {@code Left}
-   *   state to a value of type {@code C}.
+   *                     A function that transforms the value of type {@code L} in
+   *                     the {@code Left}
+   *                     state to a value of type {@code C}.
    * @param rightMapping
-   *   A function that transforms the value of type {@code R} in
-   *   the {@code Right} state to a value of type {@code C}.
+   *                     A function that transforms the value of type {@code R} in
+   *                     the {@code Right} state to a value of type {@code C}.
    * 
    * @return The result of applying either the {@code leftMapping} or the
-   *   {@code rightMapping}
-   *   function to the value inside this {@code Either}.
+   *         {@code rightMapping}
+   *         function to the value inside this {@code Either}.
    */
   <C extends @NonNull Object> C fold(
       NonNullFunction<? super L, ? extends C> leftMapping,
-      NonNullFunction<? super R, ? extends C> rightMapping
-  );
-  
+      NonNullFunction<? super R, ? extends C> rightMapping);
+
   /**
    * Performs an action with the value inside this {@code Either} if it is in the
    * {@code Left} state.
@@ -476,14 +469,14 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * Either} is a {@code Right}, no action is performed.
    *
    * @param action
-   *   A {@link NonNullConsumer} that accepts a value of type
-   *   {@code L} and performs an
-   *   action with it.
+   *               A {@link NonNullConsumer} that accepts a value of type
+   *               {@code L} and performs an
+   *               action with it.
    * 
    * @return This {@code Either} instance, allowing for method chaining.
    */
   Either<L, R> whenLeft(NonNullConsumer<? super L> action);
-  
+
   /**
    * Performs an action with the value inside this {@code Either} if it is in the
    * {@code Right}
@@ -499,14 +492,14 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * Either} is a {@code Left}, no action is performed.
    *
    * @param action
-   *   A {@link NonNullConsumer} that accepts a value of type
-   *   {@code R} and performs an
-   *   action with it.
+   *               A {@link NonNullConsumer} that accepts a value of type
+   *               {@code R} and performs an
+   *               action with it.
    * 
    * @return This {@code Either} instance, allowing for method chaining.
    */
   Either<L, R> whenRight(NonNullConsumer<? super R> action);
-  
+
   /**
    * Applies a function wrapped in an {@code Either} to the value inside this
    * {@code Either} if it is
@@ -524,28 +517,27 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * corresponding {@code Left} value.
    *
    * @param <U>
-   *   The type of the value after applying the function, representing a
-   *   potentially
-   *   transformed successful result.
+   *            The type of the value after applying the function, representing a
+   *            potentially
+   *            transformed successful result.
    * @param f
-   *   An {@code Either} containing a function that transforms a value of
-   *   type {@code R} to a
-   *   value of type {@code U}.
+   *            An {@code Either} containing a function that transforms a value of
+   *            type {@code R} to a
+   *            value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} and {@code f}
-   *   are both {@code
+   *         are both {@code
    *     Right}s, it will be a {@code Right} containing the result of applying the
-   *   function;
-   *   otherwise, it will be a {@code Left}.
+   *         function;
+   *         otherwise, it will be a {@code Left}.
    */
   <U extends @NonNull Object> Either<L, U> ap(
-      final Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f
-  );
+      final Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f);
 
   static Apply2<Either.k> apply2() {
     return either_apply2.instance();
   }
-  
+
   /**
    * Applies a function wrapped in an {@code Either} to the value inside this
    * {@code Either} if it is
@@ -563,24 +555,23 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * result is the corresponding {@code Right} value.
    *
    * @param <U>
-   *   The type of the value after applying the function, representing a
-   *   potentially
-   *   transformed error or failure result.
+   *            The type of the value after applying the function, representing a
+   *            potentially
+   *            transformed error or failure result.
    * @param f
-   *   An {@code Either} containing a function that transforms a value of
-   *   type {@code L} to a
-   *   value of type {@code U}.
+   *            An {@code Either} containing a function that transforms a value of
+   *            type {@code L} to a
+   *            value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} and {@code f}
-   *   are both {@code
+   *         are both {@code
    *     Left}s, it will be a {@code Left} containing the result of applying the
-   *   function;
-   *   otherwise, it will be a {@code Right}.
+   *         function;
+   *         otherwise, it will be a {@code Right}.
    */
   <U extends @NonNull Object> Either<U, R> apA(
-      final Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f
-  );
-  
+      final Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f);
+
   /**
    * Applies a function wrapped in an {@code Either} to the value inside this
    * {@code Either} if it is
@@ -594,24 +585,27 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * function to the {@code Right} value if present.
    *
    * @param <U>
-   *   The type of the value after applying the function, representing a
-   *   potentially
-   *   transformed successful result.
+   *            The type of the value after applying the function, representing a
+   *            potentially
+   *            transformed successful result.
    * @param f
-   *   An {@code Either} containing a function that transforms a value of
-   *   type {@code R} to a
-   *   value of type {@code U}.
+   *            An {@code Either} containing a function that transforms a value of
+   *            type {@code R} to a
+   *            value of type {@code U}.
    * 
    * @return A new {@code Either} instance: if this {@code Either} and {@code f}
-   *   are both {@code
+   *         are both {@code
    *     Right}s, it will be a {@code Right} containing the result of applying the
-   *   function;
-   *   otherwise, it will be a {@code Left}.
+   *         function;
+   *         otherwise, it will be a {@code Left}.
    */
   <U extends @NonNull Object> Either<L, U> apB(
-      final Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f
-  );
-  
+      final Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f);
+
+  static Applicative2<Either.k> applicative2() {
+    return either_applicative2.instance();
+  }
+
   /**
    * Represents the {@code Left} state of an {@link Either}, indicating an error
    * or failure with an
@@ -626,116 +620,104 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * failure.
    *
    * @param <L>
-   *   The type of the value representing the error or failure.
+   *              The type of the value representing the error or failure.
    * @param <R>
-   *   The type of the value that would have been present in a
-   *   successful result ({@code
+   *              The type of the value that would have been present in a
+   *              successful result ({@code
    *     Right} state). This type parameter is used for consistency with the
-   *   {@code Either}
-   *   interface.
+   *              {@code Either}
+   *              interface.
    * @param value
-   *   The non-null value associated with the error or failure.
+   *              The non-null value associated with the error or failure.
    */
   record Left<L extends @NonNull Object, R extends @NonNull Object>(L value) implements Either<L, R> {
     @Override
     public <U extends @NonNull Object> Either<L, U> map(
-        final NonNullFunction<? super R, ? extends U> mapping
-    ) {
+        final NonNullFunction<? super R, ? extends U> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> mapA(
-        final NonNullFunction<? super L, ? extends U> mapping
-    ) {
+        final NonNullFunction<? super L, ? extends U> mapping) {
       return new Left<>(mapping.apply(value()));
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> mapB(
-        final NonNullFunction<? super R, ? extends U> mapping
-    ) {
+        final NonNullFunction<? super R, ? extends U> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> flatMap(
-        final NonNullFunction<? super R, ? extends Either<L, U>> mapping
-    ) {
+        final NonNullFunction<? super R, ? extends Either<L, U>> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> flatMapA(
-        NonNullFunction<? super L, ? extends Either<U, R>> mapping
-    ) {
+        NonNullFunction<? super L, ? extends Either<U, R>> mapping) {
       return flatMapLeft(mapping);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> flatMapB(
-        NonNullFunction<? super R, ? extends Either<L, U>> mapping
-    ) {
+        NonNullFunction<? super R, ? extends Either<L, U>> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> flatMapLeft(
-        final NonNullFunction<? super L, ? extends Either<U, R>> mapping
-    ) {
+        final NonNullFunction<? super L, ? extends Either<U, R>> mapping) {
       return mapping.apply(value());
     }
-    
+
     @Override
     public <OL extends @NonNull Object, OR extends @NonNull Object> Either<OL, OR> bimap(
         final NonNullFunction<? super L, ? extends OL> leftMapping,
-        final NonNullFunction<? super R, ? extends OR> rightMapping
-    ) {
+        final NonNullFunction<? super R, ? extends OR> rightMapping) {
       return new Left<>(leftMapping.apply(value()));
     }
-    
+
     @Override
     public <C extends @NonNull Object> C fold(
         final NonNullFunction<? super L, ? extends C> leftMapping,
-        final NonNullFunction<? super R, ? extends C> rigthMapping
-    ) {
+        final NonNullFunction<? super R, ? extends C> rigthMapping) {
       return leftMapping.apply(value());
     }
-    
+
     @Override
     public Either<L, R> whenLeft(final NonNullConsumer<? super L> action) {
       action.accept(value());
-      
+
       return this;
     }
-    
+
     @Override
     public Either<L, R> whenRight(final NonNullConsumer<? super R> action) {
       return this;
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> ap(
-        Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f
-    ) {
+        Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> apA(
-        Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f
-    ) {
+        Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f) {
       return f.mapA(fn -> fn.apply(value()));
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> apB(
-        Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f
-    ) {
+        Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f) {
       return genericCast(this);
     }
   }
-  
+
   /**
    * Represents the {@code Right} state of an {@link Either}, indicating a
    * successful result with an
@@ -749,150 +731,135 @@ public sealed interface Either<L extends @NonNull Object, R extends @NonNull Obj
    * {@code R}, which represents the result of the successful operation.
    *
    * @param <L>
-   *   The type of the value that would have been present in an error
-   *   or failure ({@code
+   *              The type of the value that would have been present in an error
+   *              or failure ({@code
    *     Left} state). This type parameter is used for consistency with the
-   *   {@code Either}
-   *   interface.
+   *              {@code Either}
+   *              interface.
    * @param <R>
-   *   The type of the value representing the successful result.
+   *              The type of the value representing the successful result.
    * @param value
-   *   The non-null value associated with the successful result.
+   *              The non-null value associated with the successful result.
    */
   record Right<L extends @NonNull Object, R extends @NonNull Object>(R value) implements Either<L, R> {
     @Override
     public <U extends @NonNull Object> Either<L, U> map(
-        final NonNullFunction<? super R, ? extends U> mapping
-    ) {
+        final NonNullFunction<? super R, ? extends U> mapping) {
       return new Right<>(mapping.apply(value()));
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> mapA(
-        final NonNullFunction<? super L, ? extends U> mapping
-    ) {
+        final NonNullFunction<? super L, ? extends U> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> mapB(NonNullFunction<? super R, ? extends U> mapping) {
       return map(mapping);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> flatMap(
-        final NonNullFunction<? super R, ? extends Either<L, U>> mapping
-    ) {
+        final NonNullFunction<? super R, ? extends Either<L, U>> mapping) {
       return mapping.apply(value());
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> flatMapA(
-        NonNullFunction<? super L, ? extends Either<U, R>> mapping
-    ) {
+        NonNullFunction<? super L, ? extends Either<U, R>> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> flatMapB(
-        NonNullFunction<? super R, ? extends Either<L, U>> mapping
-    ) {
+        NonNullFunction<? super R, ? extends Either<L, U>> mapping) {
       return flatMap(mapping);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> flatMapLeft(
-        final NonNullFunction<? super L, ? extends Either<U, R>> mapping
-    ) {
+        final NonNullFunction<? super L, ? extends Either<U, R>> mapping) {
       return genericCast(this);
     }
-    
+
     @Override
     public <OL extends @NonNull Object, OR extends @NonNull Object> Either<OL, OR> bimap(
         final NonNullFunction<? super L, ? extends OL> leftMapping,
-        final NonNullFunction<? super R, ? extends OR> rightMapping
-    ) {
+        final NonNullFunction<? super R, ? extends OR> rightMapping) {
       return new Right<>(rightMapping.apply(value()));
     }
-    
+
     @Override
     public <C extends @NonNull Object> C fold(
         final NonNullFunction<? super L, ? extends C> leftMapping,
-        final NonNullFunction<? super R, ? extends C> rigthMapping
-    ) {
+        final NonNullFunction<? super R, ? extends C> rigthMapping) {
       return rigthMapping.apply(value());
     }
-    
+
     @Override
     public @NonNull Either<L, R> whenLeft(
-        final NonNullConsumer<? super L> action
-    ) {
+        final NonNullConsumer<? super L> action) {
       return this;
     }
-    
+
     @Override
     public @NonNull Either<L, R> whenRight(
-        final NonNullConsumer<? super R> action
-    ) {
+        final NonNullConsumer<? super R> action) {
       action.accept(value());
-      
+
       return this;
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> ap(
-        Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f
-    ) {
+        Either<?, ? extends @NonNull NonNullFunction<? super R, ? extends U>> f) {
       return genericCast(f.map(fn -> fn.apply(value())));
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<U, R> apA(
-        Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f
-    ) {
+        Either<@NonNull NonNullFunction<? super L, ? extends U>, R> f) {
       return genericCast(this);
     }
-    
+
     @Override
     public <U extends @NonNull Object> Either<L, U> apB(
-        Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f
-    ) {
+        Either<L, @NonNull NonNullFunction<? super R, ? extends U>> f) {
       return f.map(fn -> fn.apply(value()));
     }
   }
-  
+
   /**
    * This is a marker interface for HKT.
    */
-  interface k extends FlatMap2.k, Monad.k {
-    
+  interface k extends FlatMap2.k, Applicative2.k, Monad.k {
+
   }
 }
 
 class either_functor2 implements Functor2<Either.k> {
   private static final either_functor2 instance = new either_functor2();
-  
+
   either_functor2() {
   }
-  
+
   public static either_functor2 instance() {
     return instance;
   }
-  
+
   @Override
   public <A extends @NonNull Object, B extends @NonNull Object, T extends @NonNull Object> Either<T, B> mapA(
       Kind2<Either.k, A, B> fa,
-      NonNullFunction<? super A, ? extends T> f
-  ) {
+      NonNullFunction<? super A, ? extends T> f) {
     final Either<A, B> either = fa.fix();
     return either.mapA(f);
   }
-  
+
   @Override
   public <A extends @NonNull Object, B extends @NonNull Object, T extends @NonNull Object> Either<A, T> mapB(
       Kind2<Either.k, A, B> fa,
-      NonNullFunction<? super B, ? extends T> f
-  ) {
+      NonNullFunction<? super B, ? extends T> f) {
     final Either<A, B> either = fa.fix();
     return either.map(f);
   }
@@ -900,19 +867,18 @@ class either_functor2 implements Functor2<Either.k> {
 
 class either_functor implements Functor<Either.k> {
   private static final either_functor instance = new either_functor();
-  
+
   either_functor() {
   }
-  
+
   public static either_functor instance() {
     return instance;
   }
-  
+
   @Override
   public <A extends @NonNull Object, B extends @NonNull Object> Kind<Either.k, B> map(
       Kind<Either.k, A> fa,
-      NonNullFunction<? super A, ? extends B> f
-  ) {
+      NonNullFunction<? super A, ? extends B> f) {
     final Either<?, A> either = fa.fix();
     return genericCast(either.map(f));
   }
@@ -920,29 +886,27 @@ class either_functor implements Functor<Either.k> {
 
 class either_apply2 extends either_functor2 implements Apply2<Either.k> {
   private static final either_apply2 instance = new either_apply2();
-  
+
   either_apply2() {
   }
-  
+
   public static either_apply2 instance() {
     return instance;
   }
-  
+
   @Override
   public <C extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<C, B> apA(
       Kind2<Either.k, A, B> fa,
-      Kind2<Either.k, NonNullFunction<? super A, ? extends C>, B> f
-  ) {
+      Kind2<Either.k, NonNullFunction<? super A, ? extends C>, B> f) {
     final Either<A, B> either = fa.fix();
     final Either<NonNullFunction<? super A, ? extends C>, B> fixedF = f.fix();
     return either.apA(fixedF);
   }
-  
+
   @Override
   public <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<A, D> apB(
       Kind2<Either.k, A, B> fa,
-      Kind2<Either.k, A, NonNullFunction<? super B, ? extends D>> f
-  ) {
+      Kind2<Either.k, A, NonNullFunction<? super B, ? extends D>> f) {
     final Either<A, B> either = fa.fix();
     final Either<A, NonNullFunction<? super B, ? extends D>> fixedF = f.fix();
     return either.apB(fixedF);
@@ -951,33 +915,52 @@ class either_apply2 extends either_functor2 implements Apply2<Either.k> {
 
 class either_flatmap2 extends either_apply2 implements FlatMap2<Either.k> {
   private static final either_flatmap2 instance = new either_flatmap2();
-  
+
   either_flatmap2() {
   }
-  
+
   public static either_flatmap2 instance() {
     return instance;
   }
-  
+
   @Override
   public <C extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<C, B> flatMapA(
       Kind2<Either.k, A, B> fa,
-      NonNullFunction<? super A, ? extends @NonNull Kind2<Either.k, C, B>> f
-  ) {
+      NonNullFunction<? super A, ? extends @NonNull Kind2<Either.k, C, B>> f) {
     final Either<A, B> either = fa.fix();
     final NonNullFunction<? super A, ? extends Either<C, B>> fixedF = t -> f.apply(t).fix();
-    
+
     return either.flatMapA(fixedF);
   }
-  
+
   @Override
   public <D extends @NonNull Object, A extends @NonNull Object, B extends @NonNull Object> Either<A, D> flatMapB(
       Kind2<Either.k, A, B> fa,
-      NonNullFunction<? super B, ? extends @NonNull Kind2<Either.k, A, D>> f
-  ) {
+      NonNullFunction<? super B, ? extends @NonNull Kind2<Either.k, A, D>> f) {
     final Either<A, B> either = fa.fix();
     final NonNullFunction<? super B, ? extends Either<A, D>> fixedF = t -> f.apply(t).fix();
-    
+
     return either.flatMapB(fixedF);
+  }
+}
+
+class either_applicative2 extends either_apply2 implements Applicative2<Either.k> {
+  private static final either_applicative2 instance = new either_applicative2();
+
+  either_applicative2() {
+  }
+
+  public static either_applicative2 instance() {
+    return instance;
+  }
+
+  @Override
+  public <A extends @NonNull Object, B extends @NonNull Object> Kind2<Either.k, A, B> pureA(A value) {
+    return Either.left(value);
+  }
+
+  @Override
+  public <A extends @NonNull Object, B extends @NonNull Object> Kind2<Either.k, A, B> pureB(B value) {
+    return Either.right(value);
   }
 }
