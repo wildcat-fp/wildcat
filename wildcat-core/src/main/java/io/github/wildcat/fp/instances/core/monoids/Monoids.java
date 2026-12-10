@@ -80,7 +80,7 @@ public final class Monoids {
    *
    * @return a {@link StringMonoid} instance
    */
-  public static StringMonoid forStrings() {
+  public static Monoid<String> forStrings() {
     return StringMonoid.monoid();
   }
   
