@@ -50,7 +50,7 @@ public record Tuple2<A extends @NonNull Object, B extends @NonNull Object>(
    * 
    * @return A new {@code Tuple2} with the given values.
    */
-  public static <A extends @NonNull Object, B extends @NonNull Object> io.github.wildcat.fp.control.Tuple2<A, B> of(
+  public static <A extends @NonNull Object, B extends @NonNull Object> Tuple2<A, B> of(
       final A a,
       final B b) {
     return new Tuple2<>(a, b);
@@ -164,6 +164,6 @@ public record Tuple2<A extends @NonNull Object, B extends @NonNull Object>(
     }
   }
 
-  interface k extends Bifunctor.k, Functor2.k {
+  public interface k extends Bifunctor.k, Functor2.k {
   }
 }
