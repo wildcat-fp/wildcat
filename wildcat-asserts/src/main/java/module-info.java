@@ -5,7 +5,7 @@ module io.github.wildcat.fp.asserts {
   
   // Third-party dependencies
   requires transitive org.assertj.core;
-  requires static org.checkerframework.checker.qual;
+  requires transitive org.checkerframework.checker.qual;
   
   // Public API
   exports io.github.wildcat.fp.asserts;

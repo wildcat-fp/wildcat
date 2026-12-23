@@ -1,7 +1,7 @@
 
 module io.github.wildcat.fp.core {
   // Third-party dependencies
-  requires static org.checkerframework.checker.qual;
+  requires transitive org.checkerframework.checker.qual;
   requires static com.github.spotbugs.annotations;
   
   // Public API
