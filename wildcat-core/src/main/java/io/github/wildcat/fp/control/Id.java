@@ -138,7 +138,7 @@ public record Id<T extends @NonNull Object>(T value) implements Kind<Id.k, T> {
     return f.map(fn -> fn.apply(value()));
   }
   
-  interface k extends Monad.k, EqK.k {}
+  public interface k extends Monad.k, EqK.k {}
 }
 
 class id_functor implements Functor<Id.k> {

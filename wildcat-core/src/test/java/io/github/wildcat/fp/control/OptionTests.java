@@ -162,9 +162,6 @@ public class OptionTests {
     "nullness"
   )
   abstract class Common {
-    
-    private final Option<String> option = option("Hello");
-    
     abstract <T extends @NonNull Object> Option<T> option(T value);
   }
   
